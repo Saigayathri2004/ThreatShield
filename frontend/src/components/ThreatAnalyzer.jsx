@@ -24,6 +24,24 @@ const ThreatAnalyzer = () => {
   const [reported, setReported] = useState(false);
 
   const handleAnalyze = async () => {
+    // Prevent empty submissions based on active tab
+    if (activeTab === "text" && !inputText.trim()) {
+      alert("Please enter some text or content to analyze.");
+      return;
+    }
+    if (activeTab === "link" && !suspiciousLink.trim()) {
+      alert("Please enter a link to analyze.");
+      return;
+    }
+    if (activeTab === "phone" && !phoneNumber.trim()) {
+      alert("Please enter a phone number to analyze.");
+      return;
+    }
+    if (activeTab === "image" && !file) {
+      alert("Please upload an image to analyze.");
+      return;
+    }
+
     setLoading(true);
     setResult(null);
     setReported(false);

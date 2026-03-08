@@ -14,16 +14,40 @@ async function analyzeThreat({
   screenshotBuffer,
   screenshotMimeType,
 }) {
+  // If all inputs are somehow empty, return safe immediately
+  if (
+    !description &&
+    !suspiciousLink &&
+    !phoneNumber &&
+    !emailContent &&
+    !screenshotBuffer
+  ) {
+    return {
+      threatDetected: "None",
+      riskLevel: "Low",
+      confidenceScore: 100,
+      explanation: "No content was provided for analysis.",
+      recommendedActions: [
+        "Provide text, a link, a phone number, or an image to analyze.",
+      ],
+    };
+  }
+
   // Construct a prompt based on provided inputs
-  let promptText = `Analyze the following user report for potential cyber threats (like Phishing, Scams, Malware, Social Engineering).
+  let promptText = `Analyze the following user input for potential cyber threats (Phishing, Scams, Malware, Social Engineering).
   
-Provide the output in strict JSON format matching this structure:
+CRITICAL INSTRUCTIONS:
+1. DO NOT assume the input is malicious. Many inputs will be completely benign (e.g., normal business emails, standard URLs like google.com, regular phone numbers, or casual text).
+2. If the input appears benign, normal, or lacks clear Indicators of Compromise (IoCs), you MUST classify it as Safe/None with a Low risk level.
+3. Only flag something as Medium or High risk if there are clear signs of a threat (e.g., urgency tactics, unknown/suspicious domains masking as legitimate ones, requests for sensitive info, known scam numbers).
+
+Provide the output in strict JSON format matching exactly this structure:
 {
-  "threatDetected": "Threat Type Name or None",
+  "threatDetected": "Threat Type Name" (or "None" if benign/safe),
   "riskLevel": "High" | "Medium" | "Low",
-  "confidenceScore": 85,
-  "explanation": "Detailed explanation of why this is dangerous, analyzing bullet points of indicators.",
-  "recommendedActions": ["Action 1", "Action 2", "Action 3"]
+  "confidenceScore": 0-100,
+  "explanation": "Detailed explanation of your reasoning. If Safe/None, explain why it looks legitimate.",
+  "recommendedActions": ["Action 1", "Action 2"] (If Safe/None, you can say "No action needed" or "Proceed safely")
 }
 `;
 
@@ -41,7 +65,7 @@ Provide the output in strict JSON format matching this structure:
   ];
 
   // If there is an image, use the vision model, else use standard model
-  let modelName = "llama-3.1-8b-instant"; // Standard model
+  let modelName = "llama-3.3-70b-versatile"; // High accuracy standard model
 
   if (screenshotBuffer) {
     modelName = "meta-llama/llama-4-scout-17b-16e-instruct"; // Vision capable model

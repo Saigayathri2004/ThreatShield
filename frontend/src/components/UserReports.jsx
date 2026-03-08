@@ -487,7 +487,8 @@ const UserReports = () => {
                         : "var(--warning)",
                   }}
                 >
-                  Risk Score: {selectedReport.threat?.riskScore || 0}/100
+                  Confidence Score:{" "}
+                  {selectedReport.threat?.confidenceScore || 0}/100
                 </div>
               </div>
               <p
